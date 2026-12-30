@@ -1,0 +1,3 @@
+Alex Example
+Data analyst
+Built Python and SQL reports with pandas. Created Excel dashboards.
