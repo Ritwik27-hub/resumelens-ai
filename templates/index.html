@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ResumeLens AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <header><span class="badge">CAREER WORKSPACE</span><h1>ResumeLens AI</h1>
+  <p>Compare your resume with a job description and identify skills to review.</p></header>
+  <section>
+    <form method="post" enctype="multipart/form-data">
+      <label for="file">Resume file <small>Optional · TXT, PDF or DOCX · max 5 MB</small></label>
+      <input id="file" name="file" type="file" accept=".txt,.pdf,.docx">
+      <label for="resume">Resume text <small>Or paste your resume here</small></label>
+      <textarea id="resume" name="resume" rows="8">{{ resume }}</textarea>
+      <label for="job">Job description</label>
+      <textarea id="job" name="job" rows="8" required>{{ job }}</textarea>
+      <button type="submit">Analyze match</button>
+    </form>
+    {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  </section>
+  {% if result %}
+  <section aria-live="polite">
+    <h2>Match report</h2>
+    <div class="metrics">
+      <article><strong>{{ result.similarity }}%</strong><span>Text similarity</span></article>
+      <article><strong>{{ (result.coverage|string + '%') if result.coverage is not none else 'N/A' }}</strong><span>Recognized skill coverage</span></article>
+    </div>
+    <h3>Matching skills</h3>
+    {% for skill in result.matched %}<span class="chip">{{ skill }}</span>{% else %}<p>None detected.</p>{% endfor %}
+    <h3>Skills to review</h3>
+    {% for skill in result.missing %}<span class="chip gap">{{ skill }}</span>{% else %}<p>None detected.</p>{% endfor %}
+    <h3>Suggestions</h3>
+    <ul>{% for suggestion in result.suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <footer>Local analysis · Scores are guidance, not a hiring decision.</footer>
+</main>
+</body>
+</html>
